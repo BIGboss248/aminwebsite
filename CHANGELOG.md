@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.1](https://github.com/BIGboss248/aminwebsite/compare/v2.5.0...v2.5.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* image quality ([92902ca](https://github.com/BIGboss248/aminwebsite/commit/92902ca1df8f29103873551cf3adfad55bdab08e))
+
 ## [2.5.0](https://github.com/BIGboss248/aminwebsite/compare/v2.4.0...v2.5.0) (2026-11-22)
 
 

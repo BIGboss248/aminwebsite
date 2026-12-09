@@ -53,7 +53,7 @@ describe("SinglePageHero Component", () => {
     // Bio text
     expect(
       screen.getByText(
-        /For six years I have built sites and online shops for small businesses/i,
+        /For five years I have built sites and online shops for small businesses/i,
       ),
     ).toBeInTheDocument();
 
@@ -100,7 +100,7 @@ describe("SinglePageHero Component", () => {
     render(<SinglePageHero locale="fa" />);
 
     expect(
-      screen.getByLabelText(/لوگوی رسمی امین جمالی/i),
+      screen.getByLabelText(/لوگوی امین جمالی/i),
     ).toBeInTheDocument();
     expect(
       screen.getByAltText(/لوگوی امین جمالی/i),

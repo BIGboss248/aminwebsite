@@ -99,7 +99,7 @@ describe("ErrorBoundary (Route Error Component)", () => {
     expect(screen.getByText("CRASH_0x8F92")).toBeInTheDocument();
   });
 
-  it("logs error to console / telemetry on mount", () => {
+  it("logs error to the console on mount", () => {
     const testError = new Error("Diagnostic log test");
     render(<ErrorBoundary error={testError} reset={mockReset} />);
 

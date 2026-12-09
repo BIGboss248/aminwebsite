@@ -17,7 +17,6 @@ export const ROUTES = {
   },
   api: {
     health: "/api/health",
-    telemetry: "/api/telemetry/vitals",
     contact: "/api/contact",
   },
 } as const;

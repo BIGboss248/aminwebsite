@@ -23,7 +23,7 @@ The application adheres to strict data minimization principles across all user i
 | Category                    | Storage Key             | Default State   | Purpose                                                   |
 | :-------------------------- | :---------------------- | :-------------- | :-------------------------------------------------------- |
 | **Strictly Necessary**      | `app-consent:necessary` | `always_active` | Theme preferences, locale selection, CSRF security tokens |
-| **Telemetry & Performance** | `app-consent:analytics` | `denied`        | Core Web Vitals RUM metrics and aggregate page views      |
+| **Analytics**               | `app-consent:analytics` | `denied`        | Aggregate page views and traffic reporting                |
 | **Session Diagnostics**     | `app-consent:session`   | `denied`        | Diagnostic replay and error recording (PostHog/Sentry)    |
 
 ### 2.2 Dynamic Gating
@@ -34,15 +34,14 @@ Context providers and third-party SDKs check consent state before initializing. 
 
 ## 3. Server Logging & PII Scrubbing
 
-To prevent Personally Identifiable Information (PII) from leaking into server logs, container stdout, or external tracing collectors:
+To prevent Personally Identifiable Information (PII) from leaking into server logs or container stdout:
 
 ### 3.1 Automatic Redaction Rules
 
-- **IP Addresses**: Anonymized or masked to `/24` (IPv4) or `/48` (IPv6) in web telemetry.
+- **IP Addresses**: Anonymized or masked to `/24` (IPv4) or `/48` (IPv6) in server logs.
 - **Form Submissions**: Form payloads on contact/inquiry routes redact sensitive contact fields (`email`, `phone`, `body`) before logging metadata (e.g. `{ action: "contact_submit", status: "success", intent: "freelance" }`).
-- **Authorization & Tokens**: Request headers matching `Authorization`, `Cookie`, `Set-Cookie`, and custom secrets are stripped from trace spans.
+- **Authorization & Tokens**: Request headers matching `Authorization`, `Cookie`, `Set-Cookie`, and custom secrets are stripped from request logs.
 
 ### 3.2 Log Retention & Archival
 
 - **Ephemeral Container Logs**: Rotated after 7 days or 100MB per container volume.
-- **Diagnostic Traces**: Retained for a maximum of 14 days in telemetry stores before automated purging.

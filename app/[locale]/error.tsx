@@ -14,7 +14,7 @@ interface ErrorPageProps {
  * Localized Route Error Boundary
  *
  * Catches unhandled runtime exceptions within the localized route segment,
- * logs diagnostic telemetry, and presents a resilient, accessible recovery UI
+ * logs the exception to the console, and presents a resilient, accessible recovery UI
  * without leaking sensitive stack traces.
  */
 export default function ErrorBoundary({
@@ -24,7 +24,6 @@ export default function ErrorBoundary({
   const t = useTranslations("error");
 
   useEffect(() => {
-    // Log telemetry / error report
     console.error("[ErrorBoundary caught route exception]:", error);
   }, [error]);
 

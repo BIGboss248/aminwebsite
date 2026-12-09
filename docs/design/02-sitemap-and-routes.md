@@ -22,7 +22,6 @@
 ├── /single-page              # Unified single-page portfolio (scroll-spy, hero, projects, certs, contact)
 └── /api                      # Edge and Node.js Route Handlers
     ├── /api/health           # Container liveness & readiness probe (heap, event loop, DB)
-    ├── /api/telemetry/vitals # Web Vitals beacon ingestion
     └── /api/contact          # Form submission handler with honeypot & rate-limiting
 ```
 

@@ -164,6 +164,87 @@ body {
   }
 }
 
+@layer components {
+  /*
+   * From Uiverse.io by Navarog21 - https://uiverse.io/Navarog21/loud-bird-67
+   * MIT License, Copyright (c) Navarog21 (Arkiweez)
+   *
+   * Ridge-outline navigation link, scoped to the single-page desktop navbar
+   * so the source's generic `button` selectors cannot leak into other components.
+   */
+  .ridge-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 9em;
+    height: 3.5em;
+    padding-inline: 0.75em;
+    border: 3px ridge var(--primary);
+    border-radius: 0.3em;
+    outline: none;
+    background-color: transparent;
+    color: var(--foreground);
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: 1s;
+  }
+
+  .ridge-nav-link::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 3%;
+    width: 95%;
+    height: 40%;
+    background-color: var(--background);
+    transition: 0.5s;
+    transform-origin: center;
+  }
+
+  .ridge-nav-link::before {
+    content: "";
+    position: absolute;
+    top: 80%;
+    left: 3%;
+    width: 95%;
+    height: 40%;
+    background-color: var(--background);
+    transition: 0.5s;
+    transform-origin: center;
+  }
+
+  .ridge-nav-link:hover::before,
+  .ridge-nav-link:hover::after {
+    transform: scale(0);
+  }
+
+  .ridge-nav-link:hover {
+    box-shadow: inset 0px 0px 25px var(--primary);
+  }
+
+  .ridge-nav-link[aria-current="true"] {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .ridge-nav-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .ridge-nav-link {
+      min-width: 10em;
+      font-size: 12px;
+    }
+  }
+}
+
 @layer utilities {
   /* Alternating Section Surfaces */
   section:nth-of-type(even) {

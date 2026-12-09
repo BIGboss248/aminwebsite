@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.6.0](https://github.com/BIGboss248/aminwebsite/compare/v2.5.1...v2.6.0) (2026-12-09)
+
+
+### Features
+
+* **i18n:** rewrite Persian copy in a native voice ([82e16f7](https://github.com/BIGboss248/aminwebsite/commit/82e16f701689d779ca87e7c40e113d079748e5d6))
+* **navbar:** restyle single-page section links as ridge buttons ([5afbca3](https://github.com/BIGboss248/aminwebsite/commit/5afbca36a15cf8a97c37ddf2493ac655505eb531))
+
+
+### Bug Fixes
+
+* **navbar:** keep drawer highlight in sync with the viewport ([5a1e56a](https://github.com/BIGboss248/aminwebsite/commit/5a1e56a2bc9afa84d7ed267d398433e4e9ce7c3c))
+
 ## [2.5.1](https://github.com/BIGboss248/aminwebsite/compare/v2.5.0...v2.5.1) (2026-12-08)
 
 

@@ -119,7 +119,7 @@ describe("SinglePageHero Component", () => {
 
     expect(
       screen.getByText(
-        /شش سال است برای کسب‌وکارهای ایرانی سایت و فروشگاه اینترنتی می‌سازم/i,
+        /پنج ساله که برای کسب‌وکارهای ایرانی سایت و فروشگاه اینترنتی می‌سازم/i,
       ),
     ).toBeInTheDocument();
 

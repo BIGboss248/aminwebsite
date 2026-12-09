@@ -27,13 +27,19 @@ export type {
 
 const SECTION_IDS = ["hero", "projects", "certifications", "contact"];
 
+/** Sticky header height in pixels (`h-14`). */
+const HEADER_HEIGHT = 56;
+
+/** Fraction of the viewport height where a section becomes the active one. */
+const SCROLL_SPY_ACTIVATION_RATIO = 0.3;
+
 /**
  * Viewport Scroll-Spy Sticky Navigation Bar (`SinglePageNavbar`).
  *
  * Fixed-height (`h-14` / 56px) sticky glass header designed for the Single-Page Website experience.
  *
  * Features:
- * - **Viewport Scroll-Spy Engine**: Tracks section visibility via `IntersectionObserver` with responsive thresholding to highlight the in-view section.
+ * - **Viewport Scroll-Spy Engine**: Measures each section against a viewport activation line on scroll, so sections that stream in after mount are still tracked.
  * - **Smooth Anchor Navigation**: Intercepts anchor clicks and performs hardware-accelerated smooth scrolling to `#hero`, `#projects`, `#certifications`, and `#contact`.
  * - **Full RTL / LTR Parity**: Native Persian and English typography with dynamic bidirectional alignment.
  * - **Integrated Utility Cluster**: Seamless language switcher (`LocaleSwitcher`) and dark/light mode toggle (`ThemeToggle`).
@@ -56,17 +62,11 @@ export function SinglePageNavbar({
   const t = useTranslations("single_page.nav");
   const tCommon = useTranslations("common");
 
-  const [activeSection, setActiveSection] = useState<string>(
-    activeSectionOverride ?? "hero",
-  );
+  const [measuredSection, setMeasuredSection] = useState<string>("hero");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Synchronize activeSectionOverride when provided
-  useEffect(() => {
-    if (activeSectionOverride) {
-      setActiveSection(activeSectionOverride);
-    }
-  }, [activeSectionOverride]);
+  // A manual override wins for previews and tests; otherwise track the viewport.
+  const activeSection = activeSectionOverride ?? measuredSection;
 
   const navItems: SinglePageNavItem[] = useMemo(
     () => [
@@ -96,7 +96,7 @@ export function SinglePageNavbar({
 
   // Smooth scroll handler
   const handleScrollToSection = useCallback((sectionId: string) => {
-    setActiveSection(sectionId);
+    setMeasuredSection(sectionId);
     setMobileMenuOpen(false);
 
     if (typeof window === "undefined") return;
@@ -112,63 +112,72 @@ export function SinglePageNavbar({
     }
   }, []);
 
-  // Viewport Scroll-Spy setup via IntersectionObserver
+  // Viewport Scroll-Spy: highlight the last section whose top has crossed the
+  // activation line. Sections are queried on every update instead of captured
+  // once, because each page section streams in behind its own Suspense
+  // boundary and may not exist yet when this effect first runs.
   useEffect(() => {
     if (activeSectionOverride || typeof window === "undefined") return;
 
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      // Find intersecting entries
-      const visibleEntries = entries.filter((entry) => entry.isIntersecting);
-      if (visibleEntries.length > 0) {
-        // Sort by intersection ratio or proximity to viewport top
-        visibleEntries.sort(
-          (a, b) => b.intersectionRatio - a.intersectionRatio,
-        );
-        const topEntry = visibleEntries[0];
-        if (topEntry?.target?.id) {
-          setActiveSection(topEntry.target.id);
+    const firstSectionId = SECTION_IDS[0] ?? "hero";
+    const lastSectionId = SECTION_IDS[SECTION_IDS.length - 1] ?? "contact";
+
+    const updateActiveSection = () => {
+      const scrollTop = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+
+      if (scrollTop < HEADER_HEIGHT) {
+        setMeasuredSection(firstSectionId);
+        return;
+      }
+
+      // Short final sections may never cross the activation line, so the end
+      // of the document always maps to the last section.
+      if (
+        documentHeight > viewportHeight &&
+        viewportHeight + scrollTop >= documentHeight - 2
+      ) {
+        setMeasuredSection(lastSectionId);
+        return;
+      }
+
+      const activationLine = viewportHeight * SCROLL_SPY_ACTIVATION_RATIO;
+      let currentSectionId = firstSectionId;
+
+      for (const id of SECTION_IDS) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+
+        if (element.getBoundingClientRect().top <= activationLine) {
+          currentSectionId = id;
         }
       }
+
+      setMeasuredSection(currentSectionId);
     };
 
-    const observerOptions: IntersectionObserverInit = {
-      root: null,
-      rootMargin: "-15% 0px -55% 0px",
-      threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
-    };
+    updateActiveSection();
 
-    let observer: IntersectionObserver | null = null;
-    try {
-      observer = new IntersectionObserver(observerCallback, observerOptions);
-      SECTION_IDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && observer) {
-          observer.observe(el);
-        }
-      });
-    } catch {
-      // Graceful fallback for non-supporting test environments
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection, { passive: true });
+    window.addEventListener("load", updateActiveSection);
+    window.addEventListener("pageshow", updateActiveSection);
+
+    // Sections arrive after hydration (and grow as images load); re-measure
+    // whenever the document height changes.
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(updateActiveSection);
+      resizeObserver.observe(document.body);
     }
 
-    // Scroll listener fallback for top/bottom boundary detection
-    const handleScroll = () => {
-      if (window.scrollY < 100) {
-        setActiveSection("hero");
-      } else if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 50
-      ) {
-        setActiveSection("contact");
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
     return () => {
-      if (observer) {
-        observer.disconnect();
-      }
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("load", updateActiveSection);
+      window.removeEventListener("pageshow", updateActiveSection);
+      resizeObserver?.disconnect();
     };
   }, [activeSectionOverride]);
 

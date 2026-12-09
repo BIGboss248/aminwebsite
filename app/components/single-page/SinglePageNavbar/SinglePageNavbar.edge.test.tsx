@@ -61,10 +61,6 @@ jest.mock("next-themes", () => ({
 }));
 
 describe("SinglePageNavbar Adversarial & Edge Cases", () => {
-  let observerCallback: (entries: any[]) => void = () => {};
-  const mockObserve = jest.fn();
-  const mockDisconnect = jest.fn();
-
   beforeEach(() => {
     mockLocale = "en";
     document.body.innerHTML = "";
@@ -81,18 +77,6 @@ describe("SinglePageNavbar Adversarial & Edge Cases", () => {
         removeEventListener: jest.fn(),
         dispatchEvent: jest.fn(),
       }));
-
-    // Mock IntersectionObserver
-    (window as any).IntersectionObserver = jest.fn(
-      (callback: (entries: any[]) => void) => {
-        observerCallback = callback;
-        return {
-          observe: mockObserve,
-          unobserve: jest.fn(),
-          disconnect: mockDisconnect,
-        };
-      },
-    );
   });
 
   it("handles custom brandName and custom className gracefully", () => {
@@ -124,32 +108,80 @@ describe("SinglePageNavbar Adversarial & Edge Cases", () => {
     expect(onThemeToggle).toHaveBeenCalledWith("light");
   });
 
-  it("updates active section dynamically via IntersectionObserver entries", () => {
-    render(<SinglePageNavbar />);
+  it("highlights the section that crosses the viewport activation line", () => {
+    const sectionTops: Record<string, number> = {
+      hero: -2000,
+      projects: -1000,
+      certifications: 120,
+      contact: 900,
+    };
 
-    // Simulate IntersectionObserver firing with 'certifications' intersecting
-    act(() => {
-      observerCallback([
-        {
-          isIntersecting: true,
-          intersectionRatio: 0.8,
-          target: { id: "certifications" },
-        },
-      ]);
+    Object.entries(sectionTops).forEach(([id, top]) => {
+      const element = document.createElement("section");
+      element.id = id;
+      element.getBoundingClientRect = () =>
+        ({ top, bottom: top + 800, height: 800 }) as DOMRect;
+      document.body.appendChild(element);
     });
 
-    const certLink = screen.getByRole("link", { name: /^credibility$/i });
-    expect(certLink).toHaveAttribute("aria-current", "true");
+    Object.defineProperty(window, "scrollY", { value: 1800, writable: true });
+    Object.defineProperty(window, "innerHeight", { value: 800, writable: true });
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      value: 5000,
+      writable: true,
+    });
+
+    render(<SinglePageNavbar />);
+
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+
+    expect(
+      screen.getByRole("link", { name: /^credibility$/i }),
+    ).toHaveAttribute("aria-current", "true");
   });
 
-  it("handles empty or non-intersecting IntersectionObserver entries without throwing", () => {
+  it("picks up sections that mount after the navbar effect has run", () => {
+    Object.defineProperty(window, "scrollY", { value: 1500, writable: true });
+    Object.defineProperty(window, "innerHeight", { value: 800, writable: true });
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      value: 4000,
+      writable: true,
+    });
+
+    render(<SinglePageNavbar />);
+
+    const projects = document.createElement("section");
+    projects.id = "projects";
+    projects.getBoundingClientRect = () =>
+      ({ top: -200, bottom: 600, height: 800 }) as DOMRect;
+    document.body.appendChild(projects);
+
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+
+    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("keeps hero highlighted while no section elements exist yet", () => {
+    Object.defineProperty(window, "scrollY", { value: 300, writable: true });
+    Object.defineProperty(window, "innerHeight", { value: 800, writable: true });
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      value: 0,
+      writable: true,
+    });
+
     render(<SinglePageNavbar />);
 
     act(() => {
-      observerCallback([]);
+      window.dispatchEvent(new Event("scroll"));
     });
 
-    // Default hero remains active
     const heroLink = screen.getByRole("link", { name: /^home$/i });
     expect(heroLink).toHaveAttribute("aria-current", "true");
   });

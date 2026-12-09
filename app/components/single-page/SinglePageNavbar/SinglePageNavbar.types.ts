@@ -21,6 +21,38 @@ export interface SinglePageNavItem {
 }
 
 /**
+ * Props for a single desktop ridge-outlined navigation link.
+ */
+export interface SinglePageNavLinkProps {
+  /**
+   * Anchor target (e.g., '#projects').
+   */
+  href: string;
+
+  /**
+   * Localized display label.
+   */
+  label: string;
+
+  /**
+   * Whether this link represents the section currently in view.
+   * @defaultValue `false`
+   */
+  isActive?: boolean;
+
+  /**
+   * Callback fired on activation to run the smooth scroll-spy navigation.
+   */
+  onSelect: () => void;
+
+  /**
+   * Optional custom CSS class names to merge onto the anchor.
+   * @defaultValue `""`
+   */
+  className?: string;
+}
+
+/**
  * Props for configuring the SinglePageNavbar component.
  */
 export interface SinglePageNavbarProps {

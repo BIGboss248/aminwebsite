@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "@/app/components/LocaleSwitcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SinglePageNavbarSkeleton } from "./SinglePageNavbarSkeleton";
 import { SinglePageMobileNav } from "./SinglePageMobileNav";
+import { RidgeNavLink } from "./RidgeNavLink";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import type {
@@ -214,53 +215,17 @@ export function SinglePageNavbar({
           </Link>
 
           {/* 2. Center Cluster: Scroll-Spy Section Links (Desktop/Tablet) */}
-          <ul className="hidden md:flex items-center gap-1 list-none m-0 p-0">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <li key={item.id} className="relative">
-                  <a
-                    href={item.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleScrollToSection(item.id);
-                    }}
-                    aria-current={isActive ? "true" : undefined}
-                    className={cn(
-                      "group inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      isActive
-                        ? "text-primary bg-primary/10 font-semibold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40",
-                    )}
-                  >
-                    {/* Hover & Active Bracket Indicator */}
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "font-mono text-xs text-primary transition-opacity duration-150",
-                        isActive
-                          ? "opacity-100 font-bold"
-                          : "opacity-0 group-hover:opacity-100",
-                      )}
-                    >
-                      [
-                    </span>
-                    <span>{item.label}</span>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "font-mono text-xs text-primary transition-opacity duration-150",
-                        isActive
-                          ? "opacity-100 font-bold"
-                          : "opacity-0 group-hover:opacity-100",
-                      )}
-                    >
-                      ]
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+          <ul className="hidden md:flex items-center gap-1.5 list-none m-0 p-0">
+            {navItems.map((item) => (
+              <li key={item.id} className="flex">
+                <RidgeNavLink
+                  href={item.href}
+                  label={item.label}
+                  isActive={activeSection === item.id}
+                  onSelect={() => handleScrollToSection(item.id)}
+                />
+              </li>
+            ))}
           </ul>
 
           {/* 3. End Cluster: Locale Switcher, Theme Toggle & Mobile Toggle */}
